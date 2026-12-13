@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioMapBRⓇ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --cream: #f6f4ec;
+            --paper: #ffffff;
+            --ink: #16281f;
+            --ink-soft: #4a5f52;
+            --forest: #1b4332;
+            --moss: #2d6a4f;
+            --leaf: #40916c;
+            --mint: #74c69d;
+            --sage: #b7e4c7;
+            --sun: #e9c46a;
+            --clay: #d98e4a;
+            --berry: #c15b6f;
+            --line: rgba(27, 67, 50, .12);
+            --shadow: 0 18px 44px rgba(27, 67, 50, .10);
+            --shadow-hover: 0 26px 60px rgba(27, 67, 50, .16);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        h1,
+        h2,
+        h3 {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            line-height: 1.12;
+        }
+        
+        #mist {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none
+        }
+        
+        .rays {
+            position: fixed;
+            top: -10%;
+            left: 0;
+            width: 100%;
+            height: 70vh;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .rays::before,
+        .rays::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            width: 38vw;
+            height: 120vh;
+            background: linear-gradient(to bottom, rgba(233, 196, 106, .35), transparent 70%);
+            filter: blur(40px);
+            transform: rotate(14deg);
+            opacity: .55;
+        }
+        
+        .rays::before {
+            left: 18%
+        }
+        
+        .rays::after {
+            left: 52%;
+            transform: rotate(-10deg);
+            background: linear-gradient(to bottom, rgba(183, 228, 199, .45), transparent 70%);
+        }
+        
+        .wrap {
+            position: relative;
+            z-index: 2;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.4rem clamp(1rem, 4vw, 2rem) 0
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: .85rem 1.4rem;
+            background: rgba(255, 255, 255, .72);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--line);
+            border-radius: 60px;
+            box-shadow: var(--shadow);
+        }
+        
+        .brand {
+            font-family: 'Fraunces';
+            font-size: 1.25rem;
+            color: var(--forest);
+            letter-spacing: -.01em;
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+        }
+        
+        .brand .leaf {
+            width: 26px;
+            height: 26px;
+            border-radius: 0 100% 0 100%;
+            background: linear-gradient(135deg, var(--leaf), var(--forest));
+            box-shadow: 0 4px 12px rgba(45, 106, 79, .35);
+        }
+        
+        .brand span {
+            color: var(--leaf)
+        }
+        
+        .status {
+            display: flex;
+            gap: .55rem;
+            flex-wrap: wrap;
+        }
+        
+        .status span {
+            display: inline-flex;
+            align-items: center;
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--moss);
+            background: var(--sage);
+            padding: .35rem .8rem;
+            border-radius: 40px;
+            letter-spacing: .04em;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--leaf);
+            margin-right: 7px;
+            animation: pulse 1.8s infinite
+        }
+        
+        .dot.amber {
+            background: var(--clay)
+        }
+        
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(64, 145, 108, .5)
+            }
+            50% {
+                box-shadow: 0 0 0 7px rgba(64, 145, 108, 0)
+            }
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem 2.5rem
+        }
+        
+        .hero .eyebrow {
+            display: inline-block;
+            margin-bottom: 1.4rem;
+            padding: .45rem 1.3rem;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            border-radius: 40px;
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--moss);
+            box-shadow: var(--shadow);
+        }
+        
+        .hero h1 {
+            font-size: clamp(2rem, 5.5vw, 3.6rem);
+            color: var(--forest);
+            margin-bottom: 1rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hero h1 em {
+            font-style: italic;
+            color: var(--leaf)
+        }
+        
+        .hero p {
+            color: var(--ink-soft);
+            max-width: 720px;
+            margin: 0 auto;
+            font-size: 1.08rem
+        }
+        
+        .canvas-grid {
+            display: grid;
+            gap: 1.1rem;
+            margin-top: 3rem;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: auto auto;
+        }
+        
+        .block {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 1.5rem;
+            position: relative;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease;
+            --acc: var(--leaf);
+        }
+        
+        .block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 22px;
+            right: 22px;
+            height: 4px;
+            border-radius: 0 0 6px 6px;
+            background: var(--acc);
+            opacity: .85;
+        }
+        
+        .block.visible {
+            opacity: 1;
+            transform: translateY(0)
+        }
+        
+        .block:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-4px)
+        }
+        
+        .block h2 {
+            font-size: 1.15rem;
+            color: var(--forest);
+            margin: .4rem 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+        }
+        
+        .block h2 .num {
+            color: #fff;
+            background: var(--acc);
+            border-radius: 0 100% 0 100%;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            font-family: 'Inter';
+            font-size: .8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        .block ul {
+            list-style: none
+        }
+        
+        .block li {
+            font-size: .86rem;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            padding: .55rem 0 .55rem 1.25rem;
+            position: relative;
+            border-bottom: 1px dashed var(--line);
+        }
+        
+        .block li:last-child {
+            border-bottom: none
+        }
+        
+        .block li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: .85rem;
+            width: 9px;
+            height: 9px;
+            border-radius: 0 100% 0 100%;
+            background: var(--acc);
+        }
+        
+        .block li strong {
+            color: var(--forest);
+            font-weight: 600;
+        }
+        
+        .b-receita {
+            grid-column: 1/2;
+            grid-row: 1/3;
+            --acc: var(--leaf)
+        }
+        
+        .b-recursos {
+            grid-column: 2/3;
+            grid-row: 1/2;
+            --acc: var(--moss)
+        }
+        
+        .b-atividades {
+            grid-column: 2/3;
+            grid-row: 2/3;
+            --acc: var(--mint)
+        }
+        
+        .b-proposta {
+            grid-column: 3/4;
+            grid-row: 1/3;
+            --acc: var(--sun)
+        }
+        
+        .b-relacionamento {
+            grid-column: 4/5;
+            grid-row: 1/2;
+            --acc: var(--clay)
+        }
+        
+        .b-canais {
+            grid-column: 4/5;
+            grid-row: 2/3;
+            --acc: var(--berry)
+        }
+        
+        .b-parceiros {
+            grid-column: 5/6;
+            grid-row: 1/3;
+            --acc: var(--forest)
+        }
+        
+        .b-custos {
+            grid-column: 1/4;
+            grid-row: 3/4;
+            --acc: var(--sage)
+        }
+        
+        .b-custos h2 .num,
+        .b-custos li::before {
+            background: var(--moss)
+        }
+        
+        .b-segmentos {
+            grid-column: 4/6;
+            grid-row: 3/4;
+            --acc: var(--leaf)
+        }
+        
+        .section-title {
+            font-family: 'Fraunces';
+            text-align: center;
+            margin: 4.5rem 0 2.2rem;
+            color: var(--forest);
+            font-size: 2rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 70px;
+            height: 5px;
+            margin: 1rem auto 0;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--leaf), var(--sun));
+        }
+        
+        .tiers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.6rem;
+            align-items: stretch;
+        }
+        
+        .tier {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            padding: 2.2rem 1.8rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s ease;
+            opacity: 0;
+            transform: translateY(28px);
+        }
+        
+        .tier.visible {
+            opacity: 1;
+            transform: translateY(0)
+        }
+        
+        .tier:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover)
+        }
+        
+        .tier.featured {
+            background: linear-gradient(180deg, #f1faf3, #ffffff);
+            border: 2px solid var(--leaf);
+        }
+        
+        .tier.featured.visible:hover {
+            transform: translateY(-10px)
+        }
+        
+        .tier .badge {
+            position: absolute;
+            top: 18px;
+            right: -34px;
+            background: var(--leaf);
+            color: #fff;
+            font-size: .62rem;
+            font-weight: 700;
+            padding: 5px 44px;
+            transform: rotate(38deg);
+            letter-spacing: 1px;
+        }
+        
+        .tier h3 {
+            color: var(--forest);
+            font-size: 1.3rem;
+            letter-spacing: 0
+        }
+        
+        .tier .price {
+            font-family: 'Fraunces';
+            font-size: 2.4rem;
+            color: var(--moss);
+            margin: 1rem 0
+        }
+        
+        .tier .price small {
+            font-family: 'Inter';
+            font-size: .85rem;
+            color: var(--ink-soft)
+        }
+        
+        .tier ul {
+            list-style: none;
+            text-align: left;
+            margin: 1.4rem 0
+        }
+        
+        .tier li {
+            font-size: .9rem;
+            padding: .5rem 0;
+            color: var(--ink-soft);
+            border-bottom: 1px solid var(--line);
+        }
+        
+        .tier li:last-child {
+            border-bottom: none
+        }
+        
+        .tier li::before {
+            content: '✓';
+            color: var(--leaf);
+            font-weight: 700;
+            margin-right: .6rem
+        }
+        
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-top: 2rem
+        }
+        
+        .kpi {
+            background: linear-gradient(160deg, #ffffff, #eef7f0);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .6s ease, transform .6s ease;
+        }
+        
+        .kpi.visible {
+            opacity: 1;
+            transform: translateY(0)
+        }
+        
+        .kpi .val {
+            font-family: 'Fraunces';
+            font-size: 2.6rem;
+            font-weight: 600;
+            color: var(--forest);
+        }
+        
+        .kpi .lbl {
+            font-size: .78rem;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: .5rem;
+            font-weight: 600;
+        }
+        
+        footer {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 3.5rem 1rem;
+            margin-top: 5rem;
+            color: var(--sage);
+            background: var(--forest);
+        }
+        
+        footer strong {
+            color: #fff;
+            font-family: 'Fraunces';
+            font-weight: 600
+        }
+        
+        @media(max-width:1000px) {
+            .canvas-grid {
+                grid-template-columns: 1fr 1fr
+            }
+            .b-receita,
+            .b-proposta,
+            .b-parceiros,
+            .b-custos,
+            .b-segmentos {
+                grid-column: auto;
+                grid-row: auto
+            }
+        }
+        
+        @media(max-width:640px) {
+            .canvas-grid {
+                grid-template-columns: 1fr
+            }
+            header {
+                flex-direction: column;
+                border-radius: 28px
+            }
+            .status {
+                justify-content: center
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="rays"></div>
+    <canvas id="mist"></canvas>
+
+    <div class="wrap">
+        <header>
+            <div class="brand"><span class="leaf"></span>BioMap<span>BR</span></div>
+            <div class="status">
+                <span><i class="dot"></i>AMAZÔNIA-1 · LINK</span>
+                <span><i class="dot"></i>CBERS-4A · LINK</span>
+                <span><i class="dot amber"></i>SCD-2 · COLETA</span>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="eyebrow">Business Model Canvas · v1.0</div>
+            <h1>Rede de Conexão <em>Multi-Satélite</em></h1>
+            <p>Modelo de negócio do framework brasileiro de monitoramento da Amazônia — orquestração de constelação (óptico, térmico e SAR) com estações terrestres de Cuiabá, INPE e Cachoeira Paulista.</p>
+        </section>
+
+        <div class="canvas-grid">
+
+            <div class="block b-proposta">
+                <h2><span class="num">3</span>Proposta de Valor</h2>
+                <ul>
+                    <li><strong>Alerta de desmatamento em minutos</strong> — fusão óptico + térmico + SAR (funciona sob nuvens e à noite).</li>
+                    <li><strong>Telemetria de fauna em tempo real</strong> — coletores SCD rastrendo espécies ameaçadas.</li>
+                    <li><strong>Cobertura total de áreas remotas</strong> — onde não há internet, o satélite é o backhaul.</li>
+                    <li><strong>API geoespacial pronta</strong> — dados validados cientificamente, padrão INPE, prontos para integração.</li>
+                    <li><strong>Orquestração multi-constelação</strong> — middleware que escolhe o melhor sensor/passagem automaticamente.</li>
+                </ul>
+            </div>
+
+            <div class="block b-receita">
+                <h2><span class="num">7</span>Fontes de Receita</h2>
+                <ul>
+                    <li><strong>SaaS de camadas de dados</strong> — assinaturas mensais.</li>
+                    <li><strong>API pay-per-use</strong> — cobrança por requisição/imagem.</li>
+                    <li><strong>Licenciamento do middleware</strong> (B2B operadoras).</li>
+                    <li><strong>Ground Station-as-a-Service</strong> — downlink para terceiros.</li>
+                    <li><strong>Relatórios ESG / mercado de carbono</strong> — laudos auditáveis de biomassa.</li>
+                    <li><strong>White-label governamental</strong> — plataformas sob medida (B2G).</li>
+                    <li><strong>Certificação de dados</strong> — selo de rastreabilidade.</li>
+                </ul>
+            </div>
+
+            <div class="block b-recursos">
+                <h2><span class="num">6</span>Recursos Chave</h2>
+                <ul>
+                    <li>Rede de estações: Cuiabá · Cachoeira Paulista.</li>
+                    <li>Motor de fusão de sensores e banco geoespacial.</li>
+                    <li>Acordos de acesso Amazonia-1 / CBERS-4A / SCD.</li>
+                    <li>Equipe de engenharia orbital + ciência de dados.</li>
+                </ul>
+            </div>
+
+            <div class="block b-atividades">
+                <h2><span class="num">5</span>Atividades Chave</h2>
+                <ul>
+                    <li>Ingestão, calibração e fusão de imagens.</li>
+                    <li>Detecção de mudanças via IA (visão computacional).</li>
+                    <li>Manutenção da rede de downlink e SLA.</li>
+                    <li>Validação científica + compliance LGPD.</li>
+                </ul>
+            </div>
+
+            <div class="block b-relacionamento">
+                <h2><span class="num">4</span>Relacionamento</h2>
+                <ul>
+                    <li>Self-service (dashboard + API).</li>
+                    <li>Gerente dedicado para B2G/B2B crítico.</li>
+                    <li>Comunidade de pesquisa (acesso acadêmico).</li>
+                    <li>SLA de criticidade com plantão.</li>
+                </ul>
+            </div>
+
+            <div class="block b-canais">
+                <h2><span class="num">8</span>Canais</h2>
+                <ul>
+                    <li>API REST / WebSocket em tempo real.</li>
+                    <li>Dashboard web + apps móveis de campo.</li>
+                    <li>Marketplaces de dados geoespaciais.</li>
+                    <li>Parcerias com operadoras e integradores.</li>
+                </ul>
+            </div>
+
+            <div class="block b-parceiros">
+                <h2><span class="num">9</span>Parceiros Chave</h2>
+                <ul>
+                    <li><strong>INPE</strong> — dados e estações.</li>
+                    <li><strong>AEB</strong> — política espacial.</li>
+                    <li><strong>EMBRAPA</strong> — monitoramento agrícola.</li>
+                    <li><strong>IBAMA / ICMBio / MMA</strong> — demanda B2G.</li>
+                    <li>Universidades e fabricantes de coletores SCD.</li>
+                    <li>Provedores de nuvem (edge processing).</li>
+                </ul>
+            </div>
+
+            <div class="block b-custos">
+                <h2><span class="num">1</span>Estrutura de Custos</h2>
+                <ul>
+                    <li>Operação de banda e estações terrestres.</li>
+                    <li>Processamento e armazenamento em nuvem (imagens SAR são pesadas).</li>
+                    <li>P&D em algoritmos de detecção e fusão.</li>
+                    <li>Equipe especializada (eng. espacial, GIS, IA).</li>
+                    <li>Conformidade regulatória e licenças de dados.</li>
+                </ul>
+            </div>
+
+            <div class="block b-segmentos">
+                <h2><span class="num">2</span>Segmentos de Clientes</h2>
+                <ul>
+                    <li><strong>Governo:</strong> fiscalização ambiental e defesa civil.</li>
+                    <li><strong>Agronegócio:</strong> monitoramento de safra e rastreabilidade.</li>
+                    <li><strong>Mercado de carbono / ESG:</strong> verificação de projetos.</li>
+                    <li><strong>Telecom:</strong> conectividade rural via backhaul.</li>
+                    <li><strong>Pesquisa e ONGs:</strong> biodiversidade e clima.</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">Planos de Monetização</h2>
+        <div class="tiers">
+            <div class="tier">
+                <h3>RESEARCH</h3>
+                <div class="price">R$ 0<small>/mês</small></div>
+                <ul>
+                    <li>Acesso a dados SCD e imagens públicas</li>
+                    <li>API limitada a 1.000 req/dia</li>
+                    <li>Dashboard com 30 dias de histórico</li>
+                    <li>Suporte pela comunidade</li>
+                </ul>
+            </div>
+
+            <div class="tier">
+                <h3>GOV / ENTERPRISE</h3>
+                <div class="price">Sob consulta</div>
+                <ul>
+                    <li>White-label e on-premise</li>
+                    <li>Ground Station-as-a-Service</li>
+                    <li>Laudos auditáveis para carbono/ESG</li>
+                    <li>SLA 99,9% com plantão 24×7</li>
+                    <li>Integração com sistemas oficiais</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2 class="section-title">Impactos do Framework</h2>
+        <div class="kpis">
+            <div class="kpi">
+                <div class="val" data-count="12">0</div>
+                <div class="lbl">Minutos p/ alerta</div>
+            </div>
+            <div class="kpi">
+                <div class="val" data-count="99" data-suffix=".9%">0</div>
+                <div class="lbl">Uptime da rede</div>
+            </div>
+            <div class="kpi">
+                <div class="val" data-count="4" data-suffix=" TB">0</div>
+                <div class="lbl">Dados ingeridos/dia</div>
+            </div>
+            <div class="kpi">
+                <div class="val" data-count="5.6" data-decimal="1" data-prefix="R$ " data-suffix="M">0</div>
+                <div class="lbl">TAM anual (B2G+B2B)</div>
+            </div>
+        </div>
+
+        <footer>
+            <strong>BioMapBR © 2026</strong><br> Framework Brasileiro de Monitoramento da Amazônia · BSD-3-Clause
+        </footer>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mist');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+
+        function resize() {
+            W = canvas.width = innerWidth;
+            H = canvas.height = innerHeight
+        }
+        resize();
+        addEventListener('resize', resize);
+
+        const leaves = Array.from({
+            length: 26
+        }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 6 + Math.random() * 12,
+            s: Math.random() * .4 + .15,
+            sway: Math.random() * 2 * Math.PI,
+            sw: Math.random() * .02 + .005,
+            rot: Math.random() * Math.PI,
+            rs: (Math.random() - .5) * .02,
+            hue: Math.random() < .5 ? '64,145,108' : '233,196,106'
+        }));
+
+        const motes = Array.from({
+            length: 40
+        }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 1.8 + .4,
+            s: Math.random() * .3 + .05,
+            a: Math.random() * .5 + .2
+        }));
+
+        function leaf(x, y, r, rot, col) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.fillStyle = `rgba(${col},.5)`;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.quadraticCurveTo(r * .8, 0, 0, r);
+            ctx.quadraticCurveTo(-r * .8, 0, 0, -r);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            motes.forEach(m => {
+                m.y -= m.s;
+                if (m.y < -5) {
+                    m.y = H + 5;
+                    m.x = Math.random() * W
+                }
+                ctx.fillStyle = `rgba(233,196,106,${m.a})`;
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.r, 0, 7);
+                ctx.fill();
+            });
+            leaves.forEach(l => {
+                l.sway += l.sw;
+                l.y -= l.s;
+                l.rot += l.rs;
+                l.x += Math.sin(l.sway) * .6;
+                if (l.y < -30) {
+                    l.y = H + 30;
+                    l.x = Math.random() * W
+                }
+                leaf(l.x, l.y, l.r, l.rot, l.hue);
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        const io = new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting) e.target.classList.add('visible')
+        }), {
+            threshold: .12
+        });
+        document.querySelectorAll('.block, .tier, .kpi').forEach((b, i) => {
+            b.style.transitionDelay = (i % 9 * 70) + 'ms';
+            io.observe(b)
+        });
+
+        function animateVal(el) {
+            const target = parseFloat(el.dataset.count);
+            const dec = el.dataset.decimal ? 1 : 0;
+            const pre = el.dataset.prefix || '';
+            const suf = el.dataset.suffix || '';
+            let cur = 0;
+            const step = target / 60;
+            const t = setInterval(() => {
+                cur += step;
+                if (cur >= target) {
+                    cur = target;
+                    clearInterval(t)
+                }
+                el.textContent = pre + cur.toFixed(dec).replace('.', ',') + suf;
+            }, 25);
+        }
+        const kio = new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting) {
+                animateVal(e.target);
+                kio.unobserve(e.target)
+            }
+        }), {
+            threshold: .5
+        });
+        document.querySelectorAll('.kpi .val').forEach(v => kio.observe(v));
+    </script>
+</body>
+
+</html>
