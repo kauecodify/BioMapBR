@@ -1,0 +1,68 @@
+# Stack whitelabel AGU — BioMapSatWeb no BRLIA-Sovereign-Cloud
+# Execução e dados exclusivamente sob jurisdição brasileira.
+
+services:
+  nats:
+    image: registry.brliasovereign.br/nats:2.10-alpine       # espelho nacional
+    command: ["-js"]
+    ports: ["4222:4222"]
+    networks: [agu-soberana]
+
+  postgres-agu:
+    image: registry.brliasovereign.br/postgres:16-alpine      # espelho nacional
+    environment:
+      POSTGRES_DB: agu_datalake
+      POSTGRES_USER_FILE: /run/secrets/agu_db_user
+      POSTGRES_PASSWORD_FILE: /run/secrets/agu_db_password
+    secrets: [agu_db_user, agu_db_password]
+    volumes: [agu_data:/var/lib/postgresql/data]
+    networks: [agu-soberana]
+
+  biomapsatweb-api:
+    build:
+      context: ../../../biomapsatweb
+      dockerfile: ../whitelabel/AGU/deploy/Dockerfile.api
+    environment:
+      BSW_NATS_URL: nats://nats:4222
+      AGU_DATALAKE_HOST: postgres-agu
+      BSW_BRAND_CONFIG: /config/agu.yaml
+    volumes:
+      - ../config/agu.yaml:/config/agu.yaml:ro
+    depends_on: [nats, postgres-agu]
+    ports: ["8000:8000"]
+    networks: [agu-soberana]
+
+  biomapsatweb-guard:
+    build:
+      context: ../../../biomapsatweb
+      dockerfile: ../whitelabel/AGU/deploy/Dockerfile.svc
+    command: ["python", "-m", "services.guard_worker"]
+    environment:
+      BSW_BRAND_CONFIG: /config/agu.yaml
+    volumes:
+      - ../config/agu.yaml:/config/agu.yaml:ro
+    depends_on: [nats]
+    networks: [agu-soberana]
+
+  biomapsatweb-ledger:
+    build:
+      context: ../../../biomapsatweb
+      dockerfile: ../whitelabel/AGU/deploy/Dockerfile.svc
+    command: ["python", "-m", "services.ledger_worker"]
+    volumes: [agu_ledger:/var/lib/biomapsatweb/ledger]
+    depends_on: [nats]
+    networks: [agu-soberana]
+
+volumes:
+  agu_data:
+  agu_ledger:
+
+secrets:
+  agu_db_user:
+    file: ./secrets/agu_db_user.txt      # provisionado pelo cofre nacional; nunca versionado
+  agu_db_password:
+    file: ./secrets/agu_db_password.txt
+
+networks:
+  agu-soberana:
+    driver: bridge

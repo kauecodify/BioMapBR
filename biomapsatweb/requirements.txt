@@ -1,0 +1,9 @@
+# Dependências dos serviços (deploy). O core/testes rodam só com a stdlib.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+nats-py>=2.6
+asyncpg>=0.29
+pyyaml>=6.0
+
+# Simulação orbital de produção (TLE/SGP4)
+sgp4>=2.22

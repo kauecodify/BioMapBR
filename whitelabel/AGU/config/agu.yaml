@@ -1,0 +1,85 @@
+# Configuração da instância whitelabel AGU — BioMapSatWeb
+# Consumida pelo portal (VITE_BRAND_CONFIG) e pelos serviços de deploy.
+
+brand:
+  org: "Advocacia-Geral da União"
+  org_short: "AGU"
+  product_name: "BioMapSatWeb — AGU"
+  locale_default: "pt-BR"
+  locales: ["pt-BR", "en", "es"]
+  logo: "/whitelabel/AGU/portal-theme/AGU-logo.svg"
+  colors:
+    primary: "#0B3C5D"
+    secondary: "#1D5B8C"
+    accent: "#D4A017"
+    background: "#F5F7FA"
+    alert_high: "#C0392B"
+    alert_medium: "#E67E22"
+    link_ok: "#27AE60"
+
+sovereignty:
+  classification_default: "SOBERANO"
+  allowed_jurisdictions: ["BR"]
+  allowed_transit: ["BR"]
+  jurisdiction_regions: "ibge:brasil_e_faixa_fronteira"   # shapefile IBGE no MinIO nacional
+  enforcement: "hard_block"        # guard bloqueia e registra; nunca apenas alerta
+
+pki:
+  anchor_org: "AGU"
+  key_algos:
+    kem: "ML-KEM-768"
+    sig: "ML-DSA-65"
+  fallback:
+    kem: "X25519+AES-256-GCM"
+    sig: "ECDSA-P256"
+  hsm: "estacoes_terrenas_nacionais"
+
+profiles:
+  - OPERADOR_C2
+  - ANALISTA
+  - GESTOR
+  - CONSULTOR_JURIDICO_AGU     # específico desta instância
+  - AUDITOR_STF_MPF
+  - PARCEIRO_INTERNACIONAL     # somente status/auditoria agregada
+
+data_sources:
+  agu_datalake:
+    kind: "postgresql"
+    host_env: "AGU_DATALAKE_HOST"        # injetado pelo cofre nacional; nunca em texto puro
+    port: 5432
+    database: "agu_datalake"
+    readonly: true
+    query: >
+      SELECT id, latitude, longitude, tipo, descricao, data_evento
+      FROM public.eventos_geo
+      WHERE data_evento > NOW() - INTERVAL '7 days'
+      LIMIT 500
+    publish_subject: "amazonia.agu.eventos"
+    poll_interval_s: 10
+    lgpd:
+      personal_data: false
+      legal_basis: "consultoria_juridica_estado"
+  nats:
+    url_env: "BSW_NATS_URL"
+    subjects:
+      - telemetry.positions
+      - telemetry.connections
+      - amazonia.agu.eventos
+      - amazonia.heatmap
+      - fusion.tracks
+      - alerts.events
+
+audit:
+  ledger_anchor_interval: 8
+  export:
+    signed: true
+    format: "json+pqc-signature"
+    addressed_to: ["AGU", "STF", "MPF"]
+  retention_years: 10
+
+deployment:
+  platform: "brlia-sovereign-cloud"
+  kubernetes_namespace: "biomapsatweb-agu"
+  data_residency: "BR"
+  cdn_external: false          # nenhum CDN estrangeiro
+  compose_file: "whitelabel/AGU/deploy/docker-compose.agu.yml"
