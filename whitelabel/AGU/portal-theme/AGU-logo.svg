@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80" viewBox="0 0 240 80" role="img" aria-label="AGU — BioMapSatWeb">
+  <rect x="0" y="0" width="240" height="80" rx="8" fill="#0B3C5D"/>
+  <circle cx="34" cy="30" r="14" fill="none" stroke="#D4A017" stroke-width="3"/>
+  <ellipse cx="34" cy="30" rx="22" ry="8" fill="none" stroke="#D4A017" stroke-width="2" transform="rotate(-20 34 30)"/>
+  <text x="64" y="34" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">AGU</text>
+  <text x="64" y="56" font-family="Arial, sans-serif" font-size="12" fill="#D4A017">BioMapSatWeb</text>
+</svg>
